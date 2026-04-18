@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6-jammy
+    container_name: netflix-mongodb-dev
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongodb_data_dev:/data/db
+    networks:
+      - netflix-network
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    container_name: netflix-minio-dev
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ACCESS_KEY:-minioadmin}"
+      MINIO_ROOT_PASSWORD: "${MINIO_SECRET_KEY:-minioadmin}"
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data_dev:/data
+    networks:
+      - netflix-network
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      target: development
+    container_name: netflix-backend-dev
+    ports:
+      - '${SERVER_PORT:-8000}:${SERVER_PORT:-8000}'
+    env_file:
+      - .env
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/netflix-clone
+      - NODE_ENV=development
+      - MINIO_ENDPOINT=minio
+      - MINIO_PORT=9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-minioadmin}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-minioadmin}
+      - MINIO_USE_SSL=false
+    volumes:
+      - ./backend:/usr/src/app
+      - /usr/src/app/node_modules
+    depends_on:
+      - mongodb
+      - minio
+    networks:
+      - netflix-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      target: development
+    container_name: netflix-frontend-dev
+    ports:
+      - '${CLIENT_PORT:-5173}:5173'
+    env_file:
+      - .env
+    volumes:
+      - ./frontend:/usr/src/app
+      - /usr/src/app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - netflix-network
+    restart: unless-stopped
+
+volumes:
+  mongodb_data_dev:
+  minio_data_dev:
+
+networks:
+  netflix-network:
+    driver: bridge

@@ -4,6 +4,7 @@ import os from 'os';
 import { expressServer } from './app.js';
 import { ENV_VARS } from './config/env.config.js';
 import { connectDB } from './config/db.config.js';
+import { initStorage } from './services/storage.service.js';
 
 /**
  * Determines the number of available CPU cores on the system, or defaults to 3 if the number of CPUs cannot be determined.
@@ -47,5 +48,6 @@ if (cluster.isPrimary) {
     console.log(`➜  Server:   http://localhost:${PORT}`);
     console.log(`➜  Website:   ${CLIENT_URL}`);
     connectDB();
+    initStorage();
   });
 }

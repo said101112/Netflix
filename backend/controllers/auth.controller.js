@@ -1,9 +1,8 @@
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import User from '../models/user.model.js';
 import { ENV_VARS } from '../config/env.config.js';
 import { generateTokenAndSetCookie, generateVerificationToken } from '../helpers/helper.js';
 import {
-  sendVerificationEmail,
   sendWelcomeEmail,
   sendPasswordResetEmail,
   sendPasswordResetSuccessEmail,
@@ -48,7 +47,7 @@ export const signup = async (req, res) => {
 
     // generate the token for email verification
     const verificationToken = generateVerificationToken();
-    await sendVerificationEmail(email, verificationToken);
+    
 
     // create new user and save to database
     const newUser = new User({
@@ -57,6 +56,7 @@ export const signup = async (req, res) => {
       password,
       verificationToken,
       verificationExpiresAt: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
+      isVerified: true, // TEMPORARY BYPASS: Auto-verify user
     });
     await newUser.save();
 
