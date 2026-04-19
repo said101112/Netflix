@@ -1,5 +1,12 @@
 import { Video } from '../models/video.model.js';
 import { uploadToMinio, getPresignedStreamUrl } from '../services/storage.service.js';
+import {
+  videoUploadsTotal,
+  uploadSizeBytes,
+  videoStreamsTotal,
+  activeStreams,
+  streamBytesTotal,
+} from '../config/metrics.config.js';
 
 export const uploadVideo = async (req, res) => {
   try {
@@ -26,8 +33,14 @@ export const uploadVideo = async (req, res) => {
     });
     
     await newVideo.save();
+
+    // Track upload metrics
+    videoUploadsTotal.inc({ status: 'success' });
+    uploadSizeBytes.observe(videoFile.size);
+
     res.status(201).json({ success: true, message: 'Video uploaded successfully', video: newVideo });
   } catch (error) {
+    videoUploadsTotal.inc({ status: 'failure' });
     console.error('Error uploading video:', error.message);
     res.status(500).json({ success: false, message: 'Internal server error uploading video' });
   }
@@ -66,6 +79,10 @@ export const playVideoData = async (req, res) => {
 
     const stat = await minioClient.statObject('videos', video.minioObjectKey);
 
+    // Track stream metrics
+    videoStreamsTotal.inc({ category: video.category || 'unknown', quality: 'default' });
+    activeStreams.inc();
+
     // Provide video straight to browser directly from backend
     res.writeHead(200, {
       'Content-Type': 'video/mp4',
@@ -74,6 +91,17 @@ export const playVideoData = async (req, res) => {
     });
 
     const stream = await minioClient.getObject('videos', video.minioObjectKey);
+
+    // Track bytes streamed
+    stream.on('data', (chunk) => {
+      streamBytesTotal.inc({ category: video.category || 'unknown' }, chunk.length);
+    });
+
+    // Decrement active streams when done
+    stream.on('end', () => activeStreams.dec());
+    stream.on('error', () => activeStreams.dec());
+    res.on('close', () => activeStreams.dec());
+
     stream.pipe(res);
   } catch (error) {
     console.error(error);

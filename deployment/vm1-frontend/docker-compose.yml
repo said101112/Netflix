@@ -1,0 +1,32 @@
+# =============================================================
+# VM1 — Frontend (Nginx + React Static Build)
+# =============================================================
+# Deploy on: 192.168.11.222 (Friend's PC)
+# =============================================================
+
+services:
+  frontend:
+    image: ${DOCKERHUB_USERNAME}/netflix-frontend:latest
+    container_name: netflix-frontend-prod
+    ports:
+      - "80:80"
+    environment:
+      - NODE_ENV=production
+    restart: always
+
+  # Host-level monitoring agent
+  node-exporter:
+    image: prom/node-exporter:v1.7.0
+    container_name: netflix-node-exporter
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    restart: always

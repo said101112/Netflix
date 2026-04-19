@@ -6,6 +6,7 @@ import path from 'path';
 import { ENV_VARS } from './config/env.config.js';
 import { getClientUrl } from './helpers/helper.js';
 import { protectedRoute } from './middlewares/protectedRoute.js';
+import { metricsMiddleware } from './config/metrics.config.js';
 import authRoutes from './routes/auth.route.js';
 import movieRoutes from './routes/movie.route.js';
 import tvRoutes from './routes/tv.route.js';
@@ -40,6 +41,12 @@ export const expressServer = () => {
       allowedHeaders: ['Content-Type', 'Authorization'],
     })
   );
+
+  /**
+   * Prometheus metrics middleware — must be mounted before routes
+   * to capture all HTTP request metrics. Exposes /api/v1/metrics endpoint.
+   */
+  app.use(metricsMiddleware);
 
   /**
    * Uses express.json() middleware to parse incoming JSON requests

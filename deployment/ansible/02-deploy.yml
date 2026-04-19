@@ -1,0 +1,260 @@
+# =============================================================
+# Playbook 2: Deploy Netflix Clone to all 4 VMs
+# =============================================================
+# Usage: ansible-playbook -i inventory.ini 02-deploy.yml
+# =============================================================
+
+---
+# ===========================
+# VM3 — Database (deploy FIRST)
+# ===========================
+- name: Deploy MongoDB on VM3
+  hosts: database
+  become: yes
+
+  tasks:
+    - name: Create deployment directory
+      file:
+        path: /opt/netflix-clone
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0755'
+
+    - name: Copy docker-compose file
+      copy:
+        src: ../vm3-database/docker-compose.yml
+        dest: /opt/netflix-clone/docker-compose.yml
+        owner: "{{ ansible_user }}"
+        mode: '0644'
+
+    - name: Pull Docker images
+      command: docker compose pull
+      args:
+        chdir: /opt/netflix-clone
+
+    - name: Start MongoDB stack
+      command: docker compose up -d
+      args:
+        chdir: /opt/netflix-clone
+
+    - name: Wait for MongoDB to be ready
+      wait_for:
+        port: 27017
+        delay: 5
+        timeout: 60
+
+    - name: Verify MongoDB is running
+      command: docker compose ps
+      args:
+        chdir: /opt/netflix-clone
+      register: db_status
+
+    - name: Show DB status
+      debug:
+        msg: "{{ db_status.stdout }}"
+
+# ===========================
+# VM4 — MinIO & Monitoring (deploy SECOND)
+# ===========================
+- name: Deploy MinIO & Monitoring on VM4
+  hosts: monitoring
+  become: yes
+
+  tasks:
+    - name: Create deployment directory
+      file:
+        path: /opt/netflix-clone
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0755'
+
+    - name: Copy docker-compose file
+      copy:
+        src: ../vm4-monitoring/docker-compose.yml
+        dest: /opt/netflix-clone/docker-compose.yml
+        owner: "{{ ansible_user }}"
+        mode: '0644'
+
+    - name: Copy Prometheus configuration
+      copy:
+        src: ../vm4-monitoring/prometheus/
+        dest: /opt/netflix-clone/prometheus/
+        owner: "{{ ansible_user }}"
+        mode: '0644'
+
+    - name: Copy Grafana provisioning
+      copy:
+        src: ../vm4-monitoring/grafana/
+        dest: /opt/netflix-clone/grafana/
+        owner: "{{ ansible_user }}"
+        mode: '0644'
+        directory_mode: '0755'
+
+    - name: Copy environment file
+      copy:
+        src: ../.env.prod
+        dest: /opt/netflix-clone/.env
+        owner: "{{ ansible_user }}"
+        mode: '0600'
+
+    - name: Pull Docker images
+      command: docker compose pull
+      args:
+        chdir: /opt/netflix-clone
+
+    - name: Start Monitoring stack
+      command: docker compose up -d
+      args:
+        chdir: /opt/netflix-clone
+
+    - name: Wait for MinIO to be ready
+      wait_for:
+        port: 9000
+        delay: 5
+        timeout: 60
+
+    - name: Wait for Grafana to be ready
+      wait_for:
+        port: 3000
+        delay: 5
+        timeout: 60
+
+    - name: Verify Monitoring stack status
+      command: docker compose ps
+      args:
+        chdir: /opt/netflix-clone
+      register: monitoring_status
+
+    - name: Show Monitoring status
+      debug:
+        msg: "{{ monitoring_status.stdout }}"
+
+# ===========================
+# VM2 — Backend API (deploy THIRD)
+# ===========================
+- name: Deploy Backend API on VM2
+  hosts: backend
+  become: yes
+
+  tasks:
+    - name: Create deployment directory
+      file:
+        path: /opt/netflix-clone
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0755'
+
+    - name: Copy docker-compose file
+      copy:
+        src: ../vm2-backend/docker-compose.yml
+        dest: /opt/netflix-clone/docker-compose.yml
+        owner: "{{ ansible_user }}"
+        mode: '0644'
+
+    - name: Copy environment file
+      copy:
+        src: ../.env.prod
+        dest: /opt/netflix-clone/.env
+        owner: "{{ ansible_user }}"
+        mode: '0600'
+
+    - name: Pull Docker images
+      command: docker compose pull
+      args:
+        chdir: /opt/netflix-clone
+
+    - name: Start Backend stack
+      command: docker compose up -d
+      args:
+        chdir: /opt/netflix-clone
+
+    - name: Wait for Backend API to be ready
+      wait_for:
+        port: 8000
+        delay: 5
+        timeout: 60
+
+    - name: Create admin user
+      command: docker exec netflix-backend-prod node create_admin.js
+      args:
+        chdir: /opt/netflix-clone
+      ignore_errors: yes
+
+    - name: Verify Backend status
+      command: docker compose ps
+      args:
+        chdir: /opt/netflix-clone
+      register: backend_status
+
+    - name: Show Backend status
+      debug:
+        msg: "{{ backend_status.stdout }}"
+
+# ===========================
+# VM1 — Frontend Nginx (deploy LAST)
+# ===========================
+- name: Deploy Frontend on VM1
+  hosts: frontend
+  become: yes
+
+  tasks:
+    - name: Create deployment directory
+      file:
+        path: /opt/netflix-clone
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0755'
+
+    - name: Copy docker-compose file
+      copy:
+        src: ../vm1-frontend/docker-compose.yml
+        dest: /opt/netflix-clone/docker-compose.yml
+        owner: "{{ ansible_user }}"
+        mode: '0644'
+
+    - name: Pull Docker images
+      command: docker compose pull
+      args:
+        chdir: /opt/netflix-clone
+
+    - name: Start Frontend stack
+      command: docker compose up -d
+      args:
+        chdir: /opt/netflix-clone
+
+    - name: Wait for Nginx to be ready
+      wait_for:
+        port: 80
+        delay: 3
+        timeout: 30
+
+    - name: Verify Frontend status
+      command: docker compose ps
+      args:
+        chdir: /opt/netflix-clone
+      register: frontend_status
+
+    - name: Show Frontend status
+      debug:
+        msg: "{{ frontend_status.stdout }}"
+
+# ===========================
+# FINAL — Health Check on all VMs
+# ===========================
+- name: Final Health Check
+  hosts: netflix
+  become: yes
+
+  tasks:
+    - name: Check all running containers
+      command: docker ps --format "table \{\{.Names\}\}\t\{\{.Status\}\}\t\{\{.Ports\}\}"
+      register: containers
+      changed_when: false
+
+    - name: Show running containers
+      debug:
+        msg: "{{ containers.stdout }}"
