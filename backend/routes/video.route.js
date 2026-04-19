@@ -1,14 +1,14 @@
 import express from 'express';
 import multer from 'multer';
-import { uploadVideo, getVideos, streamVideo } from '../controllers/video.controller.js';
-import { protectedRoute } from '../middlewares/protectedRoute.js';
+import { uploadVideo, getVideos, streamVideo, playVideoData, getThumbnailData } from '../controllers/video.controller.js';
 
 const router = express.Router();
-// Store file in Memory buffer to stream directly to MinIO
 const upload = multer({ storage: multer.memoryStorage() });
 
-router.post('/upload', protectedRoute, upload.single('videoFile'), uploadVideo);
-router.get('/', protectedRoute, getVideos);
-router.get('/:id/stream', protectedRoute, streamVideo);
+router.get('/', getVideos);
+router.post('/upload', upload.fields([{ name: 'videoFile', maxCount: 1 }, { name: 'thumbnailFile', maxCount: 1 }]), uploadVideo);
+router.get('/:id/stream', streamVideo);
+router.get('/:id/play', playVideoData);
+router.get('/:id/thumbnail', getThumbnailData);
 
 export default router;
