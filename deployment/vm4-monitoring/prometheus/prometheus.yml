@@ -1,0 +1,75 @@
+# =============================================================
+# Prometheus Production Config — Scrapes all 4 VMs
+# =============================================================
+# ⚠️ UPDATE the IP addresses to match your actual VM IPs
+# =============================================================
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+scrape_configs:
+  # --- Prometheus Self-Monitoring ---
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          vm: 'vm4-monitoring'
+
+  # --- VM1: Frontend (Nginx) ---
+  - job_name: 'vm1-frontend-host'
+    static_configs:
+      - targets: ['192.168.11.222:9100']
+        labels:
+          vm: 'vm1-frontend'
+          service: 'node-exporter'
+
+  # --- VM2: Backend API ---
+  - job_name: 'netflix-backend'
+    metrics_path: '/api/v1/metrics'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['192.168.11.220:8000']
+        labels:
+          vm: 'vm2-backend'
+          service: 'netflix-api'
+
+  - job_name: 'vm2-backend-host'
+    static_configs:
+      - targets: ['192.168.11.220:9100']
+        labels:
+          vm: 'vm2-backend'
+          service: 'node-exporter'
+
+  # --- VM3: Database (MongoDB) ---
+  - job_name: 'mongodb'
+    static_configs:
+      - targets: ['192.168.11.221:9216']
+        labels:
+          vm: 'vm3-database'
+          service: 'mongodb-exporter'
+
+  - job_name: 'vm3-database-host'
+    static_configs:
+      - targets: ['192.168.11.221:9100']
+        labels:
+          vm: 'vm3-database'
+          service: 'node-exporter'
+
+  # --- VM4: Storage & Monitoring (MinIO) ---
+  - job_name: 'minio'
+    metrics_path: '/minio/v2/metrics/cluster'
+    scheme: http
+    static_configs:
+      - targets: ['localhost:9000']
+        labels:
+          vm: 'vm4-monitoring'
+          service: 'minio-storage'
+
+  - job_name: 'vm4-monitoring-host'
+    static_configs:
+      - targets: ['localhost:9100']
+        labels:
+          vm: 'vm4-monitoring'
+          service: 'node-exporter'

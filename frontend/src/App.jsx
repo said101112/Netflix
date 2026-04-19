@@ -12,6 +12,7 @@ import ForgotPassword from './pages/ForgotPasswordPage';
 import ResetPassword from './pages/ResetPasswordPage';
 import EmailVerification from './pages/EmailVerificationPage';
 import NotFound from './pages/NotFoundPage';
+import AdminUploadPage from './pages/AdminUploadPage';
 import Footer from './components/Footer';
 import LoadingSpinner from './components/LoadingSpinner';
 import { useAuthStore } from './store/auth.store.js';
@@ -29,19 +30,22 @@ function App() {
     <>
       <Routes>
         {/* protected routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/search" element={user ? <Search /> : <Navigate to="/login" />} />
-        <Route path="/history" element={user ? <SearchHistory /> : <Navigate to="/login" />} />
-        <Route path="/watch/:id" element={user ? <Watch /> : <Navigate to="/login" />} />
+        <Route 
+          path="/" 
+          element={!user ? <Home /> : (user.role === 'admin' ? <Navigate to="/admin/upload" /> : <Home />)} 
+        />
+        <Route path="/search" element={user && user.role !== 'admin' ? <Search /> : <Navigate to={user ? "/admin/upload" : "/login"} />} />
+        <Route path="/history" element={user && user.role !== 'admin' ? <SearchHistory /> : <Navigate to={user ? "/admin/upload" : "/login"} />} />
+        <Route path="/watch/:id" element={user && user.role !== 'admin' ? <Watch /> : <Navigate to={user ? "/admin/upload" : "/login"} />} />
 
         {/* public routes for the authentication or authorization page */}
-        <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
-        <Route path="/signup" element={!user ? <SignUp /> : <Navigate to="/" />} />
-        <Route path="/forgot/password" element={!user ? <ForgotPassword /> : <Navigate to="/" />} />
-        <Route path="/reset/password/:token" element={!user ? <ResetPassword /> : <Navigate to="/" />} />
+        <Route path="/login" element={!user ? <Login /> : (user.role === 'admin' ? <Navigate to="/admin/upload" /> : <Navigate to="/" />)} />
+        <Route path="/signup" element={!user ? <SignUp /> : (user.role === 'admin' ? <Navigate to="/admin/upload" /> : <Navigate to="/" />)} />
+        <Route path="/forgot/password" element={!user ? <ForgotPassword /> : (user.role === 'admin' ? <Navigate to="/admin/upload" /> : <Navigate to="/" />)} />
+        <Route path="/reset/password/:token" element={!user ? <ResetPassword /> : (user.role === 'admin' ? <Navigate to="/admin/upload" /> : <Navigate to="/" />)} />
         <Route
           path="/verify/email"
-          element={user && !user?.isVerified ? <EmailVerification /> : <Navigate to="/login" />}
+          element={user && !user?.isVerified ? <EmailVerification /> : <Navigate to={user?.role === 'admin' ? "/admin/upload" : "/"} />}
         />
 
         {/* Add more routes as needed */}
@@ -49,6 +53,7 @@ function App() {
       <Route path="/settings" element={<Settings />} /> */}
 
         {/* route for the 404 page */}
+        <Route path="/admin/upload" element={user && user.role === 'admin' ? <AdminUploadPage /> : <Navigate to="/" />} />
         <Route path="/*" element={<NotFound />} />
       </Routes>
       <Footer />

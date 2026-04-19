@@ -1,5 +1,6 @@
 import { fetchFromTMDB } from '../services/tmdb.service.js';
 import User from '../models/user.model.js';
+import { searchQueriesTotal } from '../config/metrics.config.js';
 
 /**
  * Saves search results to the user's profile in the database.
@@ -46,6 +47,9 @@ export const searchPerson = async (req, res) => {
     // Check if no results found in the database return empty string with no results
     if (response.results.length == 0) return res.status(404).json({ success: false, message: 'Not Found' });
 
+    // Track search query metric
+    searchQueriesTotal.inc({ type: 'person' });
+
     // Save search results in the database
     const { id, name, profile_path } = response.results[0];
     await saveSearchResults('person', req.user._id, id, name, profile_path);
@@ -69,6 +73,9 @@ export const searchMovie = async (req, res) => {
     // Check if no results found in the database return empty string with no results
     if (response.results.length == 0) return res.status(404).json({ success: false, message: 'Not Found' });
 
+    // Track search query metric
+    searchQueriesTotal.inc({ type: 'movie' });
+
     // Save search results in the database
     const { id, title, poster_path } = response.results[0];
     await saveSearchResults('movie', req.user._id, id, title, poster_path);
@@ -89,6 +96,9 @@ export const searchTvShow = async (req, res) => {
 
     // Check if no results found in the database return empty string with no results
     if (response.results.length == 0) return res.status(404).json({ success: false, message: 'Not Found' });
+
+    // Track search query metric
+    searchQueriesTotal.inc({ type: 'tv' });
 
     // Save search results in the database
     const { id, name, poster_path } = response.results[0];

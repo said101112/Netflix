@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import User from '../models/user.model.js';
 import { ENV_VARS } from '../config/env.config.js';
 import { generateTokenAndSetCookie, generateVerificationToken } from '../helpers/helper.js';
+import { userLoginsTotal, userSignupsTotal } from '../config/metrics.config.js';
 import {
   sendWelcomeEmail,
   sendPasswordResetEmail,
@@ -64,6 +65,9 @@ export const signup = async (req, res) => {
     // create token and set token to cookie and return success message
     const token = generateTokenAndSetCookie(newUser._id, res);
 
+    // Track successful signup in Prometheus
+    userSignupsTotal.inc({ status: 'success' });
+
     // remove password from the response
     res.status(201).json({
       success: true,
@@ -75,6 +79,8 @@ export const signup = async (req, res) => {
       },
     });
   } catch (error) {
+    // Track failed signup in Prometheus
+    userSignupsTotal.inc({ status: 'failure' });
     // log error and return error message in response
     console.error('Error in signup controller', error.message);
     res.status(500).json({ success: false, message: 'Internal Server Error' });
@@ -111,6 +117,9 @@ export const login = async (req, res) => {
     // create token and set token to cookie and return success message
     const token = generateTokenAndSetCookie(user._id, res);
 
+    // Track successful login in Prometheus
+    userLoginsTotal.inc({ status: 'success' });
+
     // update lastLogin field in the user document
     user.lastLogin = new Date();
     await user.save();
@@ -125,6 +134,8 @@ export const login = async (req, res) => {
       },
     });
   } catch (error) {
+    // Track failed login in Prometheus
+    userLoginsTotal.inc({ status: 'failure' });
     // log error and return error message in response
     console.error('Error in login controller', error.message);
     res.status(500).json({ success: false, message: 'Internal Server Error' });

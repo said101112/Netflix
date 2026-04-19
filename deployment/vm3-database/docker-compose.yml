@@ -1,0 +1,48 @@
+# =============================================================
+# VM3 — Database (MongoDB)
+# =============================================================
+# Deploy on: 192.168.11.221 (Your PC)
+# =============================================================
+
+services:
+  mongodb:
+    image: mongo:6-jammy
+    container_name: netflix-mongodb-prod
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data_prod:/data/db
+    restart: always
+
+  # Exports MongoDB metrics to Prometheus (on VM4)
+  mongodb-exporter:
+    image: percona/mongodb_exporter:0.40
+    container_name: netflix-mongodb-exporter
+    ports:
+      - "9216:9216"
+    command:
+      - '--mongodb.uri=mongodb://localhost:27017'
+      - '--collect-all'
+      - '--compatible-mode'
+    network_mode: host
+    restart: always
+
+  # Host-level monitoring agent
+  node-exporter:
+    image: prom/node-exporter:v1.7.0
+    container_name: netflix-node-exporter
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    restart: always
+
+volumes:
+  mongodb_data_prod:

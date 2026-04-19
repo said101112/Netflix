@@ -1,0 +1,44 @@
+# =============================================================
+# VM2 — Backend (Node.js API)
+# =============================================================
+# Deploy on: 192.168.11.220 (Your PC)
+# =============================================================
+
+services:
+  backend:
+    image: ${DOCKERHUB_USERNAME}/netflix-backend:latest
+    container_name: netflix-backend-prod
+    ports:
+      - "8000:8000"
+    environment:
+      - NODE_ENV=production
+      - SERVER_PORT=8000
+      - MONGO_URI=mongodb://${VM_DATABASE_IP}:27017/netflix-clone
+      - MINIO_ENDPOINT=${VM_STORAGE_IP}
+      - MINIO_PORT=9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-minioadmin}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-minioadmin}
+      - MINIO_USE_SSL=false
+      - CLIENT_URL=http://${VM_FRONTEND_IP}
+      - JWT_SECRET=${JWT_SECRET}
+      - TMDB_API_KEY=${TMDB_API_KEY}
+    env_file:
+      - .env
+    restart: always
+
+  # Host-level monitoring agent
+  node-exporter:
+    image: prom/node-exporter:v1.7.0
+    container_name: netflix-node-exporter
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    restart: always

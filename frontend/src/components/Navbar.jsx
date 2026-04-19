@@ -52,7 +52,7 @@ const Navbar = () => {
           <Link to="/" className="block text-white hover:text-gray-400" onClick={() => setContentType('tv')}>
             TV Series
           </Link>
-          <Link to="/history" className="block text-white hover:text-gray-400">
+          <Link to="/history" className="block p-2 text-white hover:text-gray-400">
             Search History
           </Link>
         </div>
