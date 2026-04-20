@@ -20,7 +20,7 @@ scrape_configs:
   # --- VM1: Frontend (Nginx) ---
   - job_name: 'vm1-frontend-host'
     static_configs:
-      - targets: ['192.168.11.222:9100']
+      - targets: ['192.168.11.211:9100']
         labels:
           vm: 'vm1-frontend'
           service: 'node-exporter'

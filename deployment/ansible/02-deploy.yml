@@ -201,6 +201,20 @@
   become: yes
 
   tasks:
+    - name: Configure Docker DNS (Fix for IPv6 Reachability)
+      copy:
+        dest: /etc/docker/daemon.json
+        content: |
+          {
+            "dns": ["8.8.8.8", "8.8.4.4"]
+          }
+        mode: '0644'
+
+    - name: Restart Docker to apply DNS fix
+      systemd:
+        name: docker
+        state: restarted
+
     - name: Create deployment directory
       file:
         path: /opt/netflix-clone
@@ -213,6 +227,27 @@
       copy:
         src: ../vm1-frontend/docker-compose.yml
         dest: /opt/netflix-clone/docker-compose.yml
+        owner: "{{ ansible_user }}"
+        mode: '0644'
+
+    - name: Copy environment file
+      copy:
+        src: ../.env.prod
+        dest: /opt/netflix-clone/.env
+        owner: "{{ ansible_user }}"
+        mode: '0600'
+
+    - name: Ensure nginx.conf is not a directory (cleanup previous failed run)
+      file:
+        path: /opt/netflix-clone/nginx.conf
+        state: absent
+      # Only delete if it's a directory (to fix the Docker mount error)
+      # This happens because Docker creates a folder if the file is missing.
+
+    - name: Copy Nginx configuration
+      copy:
+        src: ../vm1-frontend/nginx.conf
+        dest: /opt/netflix-clone/nginx.conf
         owner: "{{ ansible_user }}"
         mode: '0644'
 
