@@ -3,9 +3,9 @@
 apiVersion: 1
 
 providers:
-  - name: 'Netflix Clone Dashboards'
+  - name: 'Vimo Platform Dashboards'
     orgId: 1
-    folder: 'Netflix Clone'
+    folder: 'Vimo Platform'
     type: file
     disableDeletion: false
     editable: true

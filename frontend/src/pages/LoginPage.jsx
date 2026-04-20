@@ -10,22 +10,16 @@ import MotionButton from '../components/MotionButton';
 import { useAuthStore } from '../store/auth.store.js';
 
 const LoginPage = () => {
-  // Initialize state variables for form inputs
   const [form, setForm] = useState({ email: '', password: '' });
-
-  // Use auth store for login process
   const { isLoggingIn, login, error, setError } = useAuthStore();
 
-  // reset error state on component's first render
   useEffect(() => setError(), [setError]);
 
-  // Handle form input changes and update state accordingly
   const handleOnChange = (e) => {
     setError();
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  // Handle form submission
   const handleOnSubmit = (e) => {
     e.preventDefault();
     const { email, password } = form;
@@ -38,12 +32,12 @@ const LoginPage = () => {
 
   return (
     <div className="w-full h-full min-h-screen hero-bg">
-      <header className="max-w-6xl mx-auto flex items-center justify-between p-4">
+      <header className="max-w-6xl mx-auto flex items-center justify-between p-6">
         <Logo />
       </header>
-      <MotionDiv className="flex items-center justify-center mt-12 mx-3">
-        <div className="w-full max-w-md px-16 py-10 space-y-6 bg-black/70 rounded-lg shadow-md">
-          <h1 className="text-white text-2xl md:text-3xl lg:text-4xl font-bold mb-4">Sign In</h1>
+      <MotionDiv className="flex items-center justify-center mt-8 mx-3">
+        <div className="w-full max-w-sm px-8 py-10 space-y-6 bg-vimo-card/80 backdrop-blur-sm rounded-xl ring-1 ring-white/5">
+          <h1 className="text-white text-2xl font-bold">Sign In</h1>
           <form className="space-y-4" onSubmit={handleOnSubmit}>
             <Input
               icon={Mail}
@@ -56,21 +50,19 @@ const LoginPage = () => {
             />
             <Input icon={Lock} type="password" name="password" placeholder="Password" onChange={handleOnChange} />
             <div>
-              <Link to="/forgot/password" className="text-sm text-red-400 hover:underline">
+              <Link to="/forgot/password" className="text-xs text-vimo-secondary hover:text-white transition-vimo">
                 Forgot password?
               </Link>
             </div>
-            {/* if have any error message display it */}
-            {error && <p className="text-red-500">{error}</p>}
-            {/* submit button */}
+            {error && <p className="text-vimo-accent text-sm">{error}</p>}
             <MotionButton type="submit" disabled={isLoggingIn}>
-              {isLoggingIn ? <Loader className="size-6 animate-spin mx-auto" /> : 'Sign In'}
+              {isLoggingIn ? <Loader className="size-5 animate-spin mx-auto" /> : 'Sign In'}
             </MotionButton>
           </form>
-          <div className="text-center text-gray-400">
-            Don&apos;t have an Account?{' '}
-            <Link to="/signup" className="text-red-400 hover:underline">
-              Sign up now
+          <div className="text-center text-sm text-vimo-secondary">
+            Don&apos;t have an account?{' '}
+            <Link to="/signup" className="text-white hover:underline font-medium">
+              Sign up
             </Link>
           </div>
         </div>

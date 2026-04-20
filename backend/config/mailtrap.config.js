@@ -24,11 +24,11 @@ export const mailtrapClient = new MailtrapClient(config);
  * import { SENDER } from './mailtrap.config.js';
  *
  * console.log(SENDER.email); // 'netflixclone@demomailtrap.com'
- * console.log(SENDER.name); // 'Netflix Clone'
+ * console.log(SENDER.name); // 'Vimo Platform'
  */
 export const SENDER = {
   email: 'netflixclone@demomailtrap.com',
-  name: 'Netflix Clone',
+  name: 'Vimo Platform',
 };
 
 /**

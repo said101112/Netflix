@@ -129,3 +129,24 @@ export const getThumbnailData = async (req, res) => {
     res.status(500).send('Error loading thumbnail');
   }
 };
+
+export const searchVideos = async (req, res) => {
+  try {
+    const { query } = req.params;
+    const { type } = req.query; // 'movie' or 'tv'
+    
+    let filter = {
+      title: { $regex: query, $options: 'i' }
+    };
+    
+    if (type) {
+      filter.category = type === 'movie' ? 'Movie' : 'TV';
+    }
+
+    const videos = await Video.find(filter).sort({ createdAt: -1 });
+    res.status(200).json({ success: true, content: videos });
+  } catch (error) {
+    console.error('Error searching videos:', error.message);
+    res.status(500).json({ success: false, message: 'Internal server error searching videos' });
+  }
+};

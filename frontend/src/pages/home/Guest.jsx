@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
+import Logo from '../../components/SiteLogo';
 
 const Guest = () => {
   const [email, setEmail] = useState('');
@@ -8,7 +9,6 @@ const Guest = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Navigate to sign-up page when user submits the form
     navigate('/signup?email=' + email);
   };
 
@@ -16,141 +16,123 @@ const Guest = () => {
     <div className="w-full relative">
       <div className="w-full hero-bg">
         {/* navbar */}
-        <header className="max-w-6xl mx-auto flex items-center justify-between p-4">
-          <Link to="/">
-            <img src="/netflix-logo.png" alt="app-logo" className="w-32 md:w-44" />
-          </Link>
-          <Link to="/login" className="text-white bg-red-600 hover:bg-red-700 py-2 px-4 rounded-lg">
+        <header className="max-w-6xl mx-auto flex items-center justify-between p-6">
+          <Logo />
+          <Link to="/login" className="text-white bg-vimo-brand hover:bg-vimo-brand-light text-sm font-medium py-2 px-5 rounded-lg transition-vimo">
             Sign In
           </Link>
         </header>
+
         {/* hero section */}
-        <div className="flex flex-col items-center justify-center text-center max-w-screen-sm w-full overflow-x py-32 px-4 md:px-0 text-white mx-auto">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-2 md:mb-4 text-balance">
-            Unlimited movies, TV shows, and more.
+        <div className="flex flex-col items-center justify-center text-center max-w-screen-sm w-full py-32 px-4 md:px-0 text-white mx-auto">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mb-4 tracking-tight">
+            Vision in <span className="text-vimo-brand">Motion.</span>
           </h1>
-          <h3 className="text-lg md:text-2xl font-semibold gap-2 md:gap-20 mb-2 md:mb-4">Watch anywhere, anytime.</h3>
-          <p className="mb-6 md:mb-8 text-balance text-xs leading-5">
-            Ready to watch? Enter your email to create or restart your membership.
+          <p className="text-lg md:text-xl text-vimo-secondary mb-10">
+            Unlimited movies, TV shows, and cinematic experiences.
           </p>
+
           <form
-            className="flex flex-col justify-evenly md:flex-row gap-2 md:gap-1 w-1/2 md:w-10/12"
+            className="flex flex-col md:flex-row gap-3 w-full md:w-11/12"
             onSubmit={handleSubmit}
           >
             <input
               type="email"
-              id="email"
-              autoComplete="off"
               placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full md:w-1/2 py-3 px-4 flex flex-1 border border-gray-500 rounded-lg bg-transparent text-white focus:outline-none focus:ring"
+              className="flex-1 py-3.5 px-5 rounded-lg bg-white/5 border border-white/10 text-white placeholder:text-vimo-muted focus:outline-none focus:border-vimo-brand/40 transition-vimo text-sm"
             />
-            <button className="text-xl lg:text-2xl text-white bg-red-600 hover:bg-red-700 py-1 lg:py-2 px-2 lg:px-4 rounded-lg flex justify-center items-center">
-              Get Started <ChevronRight className="size-4 md:size-8" />
+            <button className="text-sm font-semibold text-white bg-vimo-brand hover:bg-vimo-brand-light py-3.5 px-7 rounded-lg flex justify-center items-center gap-2 transition-vimo whitespace-nowrap">
+              Get Started <ChevronRight className="size-4" />
             </button>
           </form>
         </div>
       </div>
 
-      {/* 1st section */}
-      <div className="py-10 px-8 bg-black text-white">
-        <div className="flex max-w-6xl mx-auto items-center justify-between md:flex-row flex-col px-4 md:px-2">
-          <div className="flex-1 text-center md:text-left">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold gap-2 md:gap-20 mb-3 md:mb-4">
-              Enjoy your TV Show
+      {/* 1st section — TV */}
+      <div className="py-20 px-8 bg-vimo-bg">
+        <div className="flex max-w-6xl mx-auto items-center justify-between md:flex-row flex-col gap-12">
+          <div className="flex-1 text-center md:text-left space-y-4">
+            <h2 className="text-3xl md:text-4xl font-bold">
+              Enjoy on your <span className="text-vimo-brand">TV.</span>
             </h2>
-            <p className="text-xs md:text-lg text-balance leading-5">
+            <p className="text-base md:text-lg text-vimo-secondary">
               Watch on Smart TVs, PlayStation, Xbox, Chromecast, Apple TV, Blu-ray players, and more.
             </p>
           </div>
           <div className="flex-1 relative">
-            <img src="/tv.png" alt="TV image" className="mt-4 z-20 relative" />
-            <video
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-1/2 z-0"
-              playsInline
-              autoPlay
-              muted
-              loop
-            >
-              <source src="/hero-vid.m4v" type="video/mp4" />
-            </video>
+            <img src="/vimo-tv.png" alt="TV" className="mt-4 z-20 relative rounded-xl ring-1 ring-white/10 shadow-2xl" />
           </div>
         </div>
       </div>
 
-      {/* separator */}
-      <div className="h-1 w-full bg-[#232323]" aria-hidden="true"></div>
-      {/* 2nd section */}
-      <div className="py-10 px-8 bg-black text-white">
-        <div className="flex max-w-6xl mx-auto items-center justify-center md:flex-row flex-col-reverse px-4 md:px-2">
+      <div className="h-px w-full bg-white/5" aria-hidden="true"></div>
+
+      {/* 2nd section — Download */}
+      <div className="py-20 px-8 bg-vimo-bg">
+        <div className="flex max-w-6xl mx-auto items-center justify-center md:flex-row flex-col-reverse gap-12">
           <div className="flex-1">
             <div className="relative">
-              <img src="/stranger-things-lg.png" alt="Stranger Things Large image" className="mt-4" />
-              <div className="flex items-center gap-2 absolute bottom-5 left-1/2 -translate-x-1/2 bg-black w-3/4 lg:w-1/2 h-24 border border-slate-500 rounded-md p-2">
-                <img src="/stranger-things-sm.png" alt="Stranger Things Small image" className="h-full" />
+              <img src="/vimo-download.png" alt="Download" className="mt-4 rounded-xl ring-1 ring-white/10 shadow-2xl" />
+              <div className="flex items-center gap-3 absolute bottom-5 left-1/2 -translate-x-1/2 bg-vimo-card/95 backdrop-blur-sm w-10/12 md:w-3/4 h-20 rounded-xl p-3 ring-1 ring-white/10">
+                <div className="h-full aspect-square bg-vimo-brand/20 rounded flex items-center justify-center">
+                  <Logo className="size-8" />
+                </div>
                 <div className="flex justify-between items-center w-full">
-                  <div className="flex flex-col gap-0">
-                    <span className="text-md lg:text-lg font-bold">Stranger Things</span>
-                    <span className="text-sm text-blue-500">Downloading...</span>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-semibold">Vimo Originals</span>
+                    <span className="text-xs text-vimo-brand font-medium">Downloading...</span>
                   </div>
-                  <img src="/download-icon.gif" alt="download icon" className="h-12" />
+                  <img src="/download-icon.gif" alt="download" className="h-10 invert opacity-80" />
                 </div>
               </div>
             </div>
           </div>
-          <div className="flex-1 text-center md:text-left">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold gap-2 md:gap-20 mb-3 md:mb-4 text-balance">
-              Download your shows to watch offline
+          <div className="flex-1 text-center md:text-left space-y-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-balance">
+              Download & watch <span className="text-vimo-brand">offline.</span>
             </h2>
-            <p className="text-xs md:text-lg text-balance leading-5">
-              Save your favorites easily and alyways have something to watch.
+            <p className="text-base md:text-lg text-vimo-secondary">
+              Save your favorites easily and always have something to watch.
             </p>
           </div>
         </div>
       </div>
 
-      {/* separator */}
-      <div className="h-1 w-full bg-[#232323]" aria-hidden="true"></div>
-      {/* 3rd section */}
-      <div className="py-10 px-8 bg-black text-white">
-        <div className="flex max-w-6xl mx-auto items-center justify-center md:flex-row flex-col px-4 md:px-2">
-          <div className="flex-1 text-center md:text-left">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold gap-2 md:gap-20 mb-3 md:mb-4">
-              Watch everywhere
+      <div className="h-px w-full bg-white/5" aria-hidden="true"></div>
+
+      {/* 3rd section — Everywhere */}
+      <div className="py-20 px-8 bg-vimo-bg">
+        <div className="flex max-w-6xl mx-auto items-center justify-center md:flex-row flex-col gap-12">
+          <div className="flex-1 text-center md:text-left space-y-4">
+            <h2 className="text-3xl md:text-4xl font-bold">
+              Watch <span className="text-vimo-brand">everywhere.</span>
             </h2>
-            <p className="text-xs md:text-lg text-balance leading-5">
+            <p className="text-base md:text-lg text-vimo-secondary">
               Stream unlimited movies and TV shows on your phone, tablet, laptop, and TV.
             </p>
           </div>
           <div className="flex-1 relative">
-            <img src="/device-pile.png" alt="Device image" className="mt-4 z-20 relative" />
-            <video
-              className="absolute top-2 left-1/2 -translate-x-1/2 h-4/6 z-0 max-w-[63%]"
-              playsInline
-              autoPlay
-              muted
-              loop
-            >
-              <source src="/video-devices.m4v" type="video/mp4" />
-            </video>
+            <img src="/vimo-devices.png" alt="Devices" className="mt-4 z-20 relative rounded-xl shadow-2xl" />
           </div>
         </div>
       </div>
 
-      {/* separator */}
-      <div className="h-1 w-full bg-[#232323]" aria-hidden="true"></div>
-      {/* 4th section */}
-      <div className="py-10 px-8 bg-black text-white">
-        <div className="flex max-w-6xl mx-auto items-center justify-center gap-2 md:gap-20 md:flex-row flex-col-reverse px-4 md:px-2">
+      <div className="h-px w-full bg-white/5" aria-hidden="true"></div>
+
+      {/* 4th section — Kids */}
+      <div className="py-20 px-8 bg-vimo-bg">
+        <div className="flex max-w-6xl mx-auto items-center justify-center md:flex-row flex-col-reverse gap-12">
           <div className="flex-1 relative">
-            <img src="/kids.png" alt="Device image" className="mt-4" />
+            <img src="/vimo-kids.png" alt="Kids" className="mt-4 rounded-xl shadow-2xl" />
           </div>
-          <div className="flex-1 text-center md:text-left">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-3 md:mb-4">Create profile for kids</h2>
-            <p className="text-xs md:text-lg text-balance leading-5">
-              Send kids on adventures with their favorite charcters in a space made just for them-free with your
-              membershop.
+          <div className="flex-1 text-center md:text-left space-y-4">
+            <h2 className="text-3xl md:text-4xl font-bold">
+              Create profiles for <span className="text-vimo-brand">kids.</span>
+            </h2>
+            <p className="text-base md:text-lg text-vimo-secondary">
+              Send kids on adventures with their favorite characters in a space made just for them — free with your membership.
             </p>
           </div>
         </div>

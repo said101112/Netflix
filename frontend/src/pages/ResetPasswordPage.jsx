@@ -16,32 +16,28 @@ const ResetPasswordPage = () => {
   const { token } = useParams();
   const navigate = useNavigate();
 
-  // reset error state on component's first render
   useEffect(() => setError(), [setError]);
 
-  // Handle form input changes and update state accordingly
   const handleOnChange = (e) => {
     setError();
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     const { password, confirmPassword } = form;
 
-    // validate password
     if (password?.length < 6) {
       return toast.error('Password must be at least 6 characters long');
     }
 
     if (password !== confirmPassword) {
-      return toast.error('Password dose not match');
+      return toast.error('Passwords do not match');
     }
 
     try {
       await resetPassword(token, password);
-      toast.success('Password reset successfully, redirecting... you to login page.');
+      toast.success('Password reset successfully, redirecting...');
       setTimeout(() => {
         navigate('/login');
       }, 2000);
@@ -53,12 +49,12 @@ const ResetPasswordPage = () => {
 
   return (
     <div className="w-full h-full min-h-screen hero-bg">
-      <header className="max-w-6xl mx-auto flex items-center justify-between p-4">
+      <header className="max-w-6xl mx-auto flex items-center justify-between p-6">
         <Logo />
       </header>
-      <MotionDiv className="flex items-center justify-center mt-12 mx-3">
-        <div className="w-full max-w-md px-16 py-10 space-y-6 bg-black/70 rounded-lg shadow-md mb-12">
-          <h1 className="text-white text-2xl md:text-3xl lg:text-4xl font-bold mb-4">Reset Password</h1>
+      <MotionDiv className="flex items-center justify-center mt-8 mx-3">
+        <div className="w-full max-w-sm px-8 py-10 space-y-6 bg-vimo-card/80 backdrop-blur-sm rounded-xl ring-1 ring-white/5 mb-12">
+          <h1 className="text-white text-2xl font-bold">Reset Password</h1>
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
               icon={Lock}
@@ -79,13 +75,10 @@ const ResetPasswordPage = () => {
               onChange={handleOnChange}
               required
             />
-            {/* if have any error message display it */}
-            {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
-            {/* password strength meter */}
+            {error && <p className="text-vimo-accent text-sm">{error}</p>}
             <PasswordStrengthMeter password={form.password} />
-            {/* submit button */}
             <MotionButton type="submit" disabled={isLoading}>
-              {isLoading ? <Loader className="size-6 animate-spin mx-auto" /> : 'Confirm Password'}
+              {isLoading ? <Loader className="size-5 animate-spin mx-auto" /> : 'Reset Password'}
             </MotionButton>
           </form>
         </div>

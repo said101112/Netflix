@@ -89,7 +89,7 @@ export const generateTokenAndSetCookie = (payload, res) => {
     secure: ENV_VARS.NODE_ENV === 'production', // secure cookie only accessible over HTTPS (default is development)
     sameSite: 'strict', // prevent CSRF attacks cross-site request forgery attacks
   };
-  res.cookie('netflixToken', token, options);
+  res.cookie('vimoToken', token, options);
 
   return token;
 };

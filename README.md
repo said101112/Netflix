@@ -1,6 +1,6 @@
 <a name="top"></a>
 
-<h1 align="center">🎬 Netflix Clone — Cloud-Native Streaming Platform</h1>
+<h1 align="center">🎬 Vimo Platform — Cloud-Native Streaming Platform</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
@@ -55,7 +55,7 @@
 - [Monitoring et Observabilité](#-monitoring--observabilité)
 - [Déploiement en Production](#-déploiement-en-production-4-vms)
 - [Opérations Quotidiennes](#-opérations-quotidiennes)
-- [Auteur](#-auteur)
+- [Membres du Groupe](#-membres-du-groupe)
 
 ---
 
@@ -76,7 +76,7 @@
 ### 🌐 Frontend (React + Vite)
 | Fonctionnalité | Description |
 |---|---|
-| 💙 Landing Page | Page d'accueil Netflix-like |
+| 💙 Landing Page | Page d'accueil Vimo-like |
 | 📱 Design Responsive | Compatible mobile, tablette et desktop |
 | 🎥 Lecteur vidéo HTML5 | Lecteur personnalisé sans dépendance externe |
 | 🔥 Historique | Historique de recherche sauvegardé |
@@ -211,7 +211,7 @@ VM4 (Prometheus :9090) ──scrape──► VM1 :9100 (Node Exporter)
 ## 📁 Structure du Projet
 
 ```
-netflix-clone/
+vimo-platform/
 │
 ├── backend/                          # API Node.js (Express)
 │   ├── Dockerfile                    # Multi-stage (dev + prod)
@@ -244,7 +244,7 @@ netflix-clone/
 │   │   └── prometheus.yml            # Targets Prometheus
 │   └── grafana/
 │       ├── dashboards/
-│       │   └── netflix-clone-dashboard.json
+│       │   └── vimo-platform-dashboard.json
 │       └── provisioning/
 │           ├── datasources/          # Auto-config Prometheus
 │           └── dashboards/           # Auto-chargement dashboard
@@ -279,8 +279,8 @@ netflix-clone/
 
 ```bash
 # 1. Cloner le projet
-git clone https://github.com/said101112/Netflix.git
-cd netflix-clone
+git clone https://github.com/said101112/Vimo.git
+cd vimo-platform
 
 # 2. Configurer les variables d'environnement
 cp .env.example .env
@@ -290,14 +290,14 @@ cp .env.example .env
 docker compose up -d --build
 
 # 4. Créer un compte administrateur
-docker exec netflix-backend-dev node create_admin.js
+docker exec vimo-backend-dev node create_admin.js
 ```
 
 ### Accès aux services (Développement)
 
 | Service | URL | Identifiants |
 |---------|-----|--------------|
-| 🌐 Site Web | http://localhost:5173 | admin@netflix.com / admin123 |
+| 🌐 Site Web | http://localhost:5173 | admin@vimo.com / admin123 |
 | 🔧 API Backend | http://localhost:8000 | — |
 | 📊 Grafana | http://localhost:3000 | admin / admin |
 | 📈 Prometheus | http://localhost:9090 | — |
@@ -308,7 +308,7 @@ docker exec netflix-backend-dev node create_admin.js
 
 ```bash
 # Voir les logs en temps réel
-docker logs -f netflix-backend-dev
+docker logs -f vimo-backend-dev
 
 # Redémarrer un service
 docker compose restart backend
@@ -340,14 +340,14 @@ Le backend Node.js est instrumenté avec `express-prom-bundle` et `prom-client` 
 
 | Métrique | Type | Description |
 |----------|------|-------------|
-| `netflix_user_logins_total` | Counter | Connexions réussies/échouées |
-| `netflix_user_signups_total` | Counter | Inscriptions réussies/échouées |
-| `netflix_video_streams_total` | Counter | Nombre total de streams lancés |
-| `netflix_active_streams` | Gauge | Streams vidéo actuellement actifs |
-| `netflix_video_uploads_total` | Counter | Vidéos uploadées par les admins |
-| `netflix_upload_file_size_bytes` | Histogram | Distribution de la taille des uploads |
-| `netflix_stream_bytes_total` | Counter | Volume de données transférées en streaming |
-| `netflix_search_queries_total` | Counter | Nombre de recherches (par type: movie/tv/person) |
+| `vimo_user_logins_total` | Counter | Connexions réussies/échouées |
+| `vimo_user_signups_total` | Counter | Inscriptions réussies/échouées |
+| `vimo_video_streams_total` | Counter | Nombre total de streams lancés |
+| `vimo_active_streams` | Gauge | Streams vidéo actuellement actifs |
+| `vimo_video_uploads_total` | Counter | Vidéos uploadées par les admins |
+| `vimo_upload_file_size_bytes` | Histogram | Distribution de la taille des uploads |
+| `vimo_stream_bytes_total` | Counter | Volume de données transférées en streaming |
+| `vimo_search_queries_total` | Counter | Nombre de recherches (par type: movie/tv/person) |
 
 ### Dashboard Grafana
 
@@ -398,7 +398,7 @@ ansible-playbook -i inventory.ini 01-install-docker.yml
 ansible-playbook -i inventory.ini 02-deploy.yml
 
 # 5. Créer le compte admin en production
-ansible backend -i inventory.ini -m shell -a "docker exec netflix-backend-prod node create_admin.js"
+ansible backend -i inventory.ini -m shell -a "docker exec vimo-backend-prod node create_admin.js"
 ```
 
 ### Accès aux services (Production)
@@ -419,7 +419,7 @@ ansible backend -i inventory.ini -m shell -a "docker exec netflix-backend-prod n
 ### Arrêter l'environnement
 ```bash
 # Arrêter les conteneurs sur les VMs
-ansible database,backend -i inventory.ini -m shell -a "cd /opt/netflix-clone && docker compose stop"
+ansible database,backend -i inventory.ini -m shell -a "cd /opt/vimo-platform && docker compose stop"
 
 # Éteindre les VMs
 vagrant halt
@@ -431,8 +431,8 @@ vagrant halt
 vagrant up
 
 # Relancer les conteneurs (ordre: DB → Backend)
-ansible database -i inventory.ini -m shell -a "cd /opt/netflix-clone && docker compose start"
-ansible backend -i inventory.ini -m shell -a "cd /opt/netflix-clone && docker compose start"
+ansible database -i inventory.ini -m shell -a "cd /opt/vimo-platform && docker compose start"
+ansible backend -i inventory.ini -m shell -a "cd /opt/vimo-platform && docker compose start"
 ```
 
 ### Mettre à jour le code
@@ -446,9 +446,12 @@ ansible-playbook -i inventory.ini 02-deploy.yml --limit backend
 
 ---
 
-## 👤 Auteur
+## 👤 Membres du Groupe
 
-**Said Nichan**
+- **NICHAN SAID**
+- **JAOUAD EL HAIL**
+- **EL HAOUARY MOUHSSINE**
+- **HAJAR KHOUKA**
 
 Projet académique — Avril 2026
 

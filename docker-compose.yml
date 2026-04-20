@@ -1,20 +1,20 @@
-version: '3.8'
+
 
 services:
   mongodb:
     image: mongo:6-jammy
-    container_name: netflix-mongodb-dev
+    container_name: vimo-mongodb-dev
     ports:
       - '27017:27017'
     volumes:
       - mongodb_data_dev:/data/db
     networks:
-      - netflix-network
+      - vimo-network
     restart: unless-stopped
 
   minio:
     image: minio/minio:latest
-    container_name: netflix-minio-dev
+    container_name: vimo-minio-dev
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -26,20 +26,20 @@ services:
     volumes:
       - minio_data_dev:/data
     networks:
-      - netflix-network
+      - vimo-network
     restart: unless-stopped
 
   backend:
     build:
       context: ./backend
       target: development
-    container_name: netflix-backend-dev
+    container_name: vimo-backend-dev
     ports:
       - '${SERVER_PORT:-8000}:${SERVER_PORT:-8000}'
     env_file:
       - .env
     environment:
-      - MONGO_URI=mongodb://mongodb:27017/netflix-clone
+      - MONGO_URI=mongodb://mongodb:27017/vimo-platform
       - NODE_ENV=development
       - MINIO_ENDPOINT=minio
       - MINIO_PORT=9000
@@ -53,14 +53,14 @@ services:
       - mongodb
       - minio
     networks:
-      - netflix-network
+      - vimo-network
     restart: unless-stopped
 
   frontend:
     build:
       context: ./frontend
       target: development
-    container_name: netflix-frontend-dev
+    container_name: vimo-frontend-dev
     ports:
       - '${CLIENT_PORT:-5173}:5173'
     env_file:
@@ -71,7 +71,7 @@ services:
     depends_on:
       - backend
     networks:
-      - netflix-network
+      - vimo-network
     restart: unless-stopped
 
   # ============================================================
@@ -80,7 +80,7 @@ services:
 
   prometheus:
     image: prom/prometheus:v2.51.0
-    container_name: netflix-prometheus
+    container_name: vimo-prometheus
     ports:
       - "9090:9090"
     volumes:
@@ -94,19 +94,19 @@ services:
       - '--web.console.templates=/etc/prometheus/consoles'
       - '--web.enable-lifecycle'
     networks:
-      - netflix-network
+      - vimo-network
     restart: unless-stopped
 
   grafana:
     image: grafana/grafana:10.4.2
-    container_name: netflix-grafana
+    container_name: vimo-grafana
     ports:
       - "3000:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
       - GF_USERS_ALLOW_SIGN_UP=false
-      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/netflix-clone-dashboard.json
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/vimo-platform-dashboard.json
     volumes:
       - grafana_data:/var/lib/grafana
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
@@ -114,13 +114,13 @@ services:
     depends_on:
       - prometheus
     networks:
-      - netflix-network
+      - vimo-network
     restart: unless-stopped
 
   # MongoDB Exporter — exposes MongoDB metrics to Prometheus
   mongodb-exporter:
     image: percona/mongodb_exporter:0.40
-    container_name: netflix-mongodb-exporter
+    container_name: vimo-mongodb-exporter
     ports:
       - "9216:9216"
     environment:
@@ -132,13 +132,13 @@ services:
     depends_on:
       - mongodb
     networks:
-      - netflix-network
+      - vimo-network
     restart: unless-stopped
 
   # Node Exporter — exposes host-level metrics (CPU, memory, disk)
   node-exporter:
     image: prom/node-exporter:v1.7.0
-    container_name: netflix-node-exporter
+    container_name: vimo-node-exporter
     ports:
       - "9100:9100"
     volumes:
@@ -151,7 +151,7 @@ services:
       - '--path.sysfs=/host/sys'
       - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
     networks:
-      - netflix-network
+      - vimo-network
     restart: unless-stopped
 
 volumes:
@@ -161,5 +161,5 @@ volumes:
   grafana_data:
 
 networks:
-  netflix-network:
+  vimo-network:
     driver: bridge

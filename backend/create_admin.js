@@ -9,7 +9,7 @@ const createAdmin = async () => {
     try {
         await connectDB();
         
-        const existingAdmin = await User.findOne({ email: 'admin@netflix.com' });
+        const existingAdmin = await User.findOne({ email: 'admin@vimo.com' });
         if (existingAdmin) {
             console.log('Admin already exists');
             process.exit(0);
@@ -17,7 +17,7 @@ const createAdmin = async () => {
 
         const admin = new User({
             username: 'admin',
-            email: 'admin@netflix.com',
+            email: 'admin@vimo.com',
             password: 'admin123',
             isVerified: true,
             role: 'admin'
@@ -25,7 +25,7 @@ const createAdmin = async () => {
 
         await admin.save();
         console.log('Admin user created successfully');
-        console.log('Email: admin@netflix.com');
+        console.log('Email: admin@vimo.com');
         console.log('Password: admin123');
         process.exit(0);
     } catch (error) {
