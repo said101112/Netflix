@@ -6,14 +6,14 @@
 
 services:
   backend:
-    image: ${DOCKERHUB_USERNAME}/netflix-backend:latest
-    container_name: netflix-backend-prod
+    image: ${DOCKERHUB_USERNAME}/vimo-backend:latest
+    container_name: vimo-backend-prod
     ports:
       - "8000:8000"
     environment:
       - NODE_ENV=production
       - SERVER_PORT=8000
-      - MONGO_URI=mongodb://${VM_DATABASE_IP}:27017/netflix-clone
+      - MONGO_URI=mongodb://${VM_DATABASE_IP}:27017/vimo-platform
       - MINIO_ENDPOINT=${VM_STORAGE_IP}
       - MINIO_PORT=9000
       - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-minioadmin}
@@ -29,7 +29,7 @@ services:
   # Host-level monitoring agent
   node-exporter:
     image: prom/node-exporter:v1.7.0
-    container_name: netflix-node-exporter
+    container_name: vimo-node-exporter
     ports:
       - "9100:9100"
     volumes:
