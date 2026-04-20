@@ -6,8 +6,8 @@
 
 services:
   frontend:
-    image: ${DOCKERHUB_USERNAME}/netflix-frontend:latest
-    container_name: netflix-frontend-prod
+    image: ${DOCKERHUB_USERNAME}/vimo-frontend:latest
+    container_name: vimo-frontend-prod
     ports:
       - "80:80"
     volumes:
@@ -19,7 +19,7 @@ services:
   # Host-level monitoring agent
   node-exporter:
     image: prom/node-exporter:v1.7.0
-    container_name: netflix-node-exporter
+    container_name: vimo-node-exporter
     ports:
       - "9100:9100"
     volumes:

@@ -1,7 +1,7 @@
 {
-  "name": "netflix-clone",
+  "name": "vimo-platform",
   "version": "1.0.0",
-  "description": "Netflix Clone with MERN Stack",
+  "description": "Vimo - Vision in Motion Streaming Platform",
   "type": "module",
   "scripts": {
     "dev": "SET NODE_ENV=development&& concurrently \"cd backend && npm run dev\" \"cd frontend && npm run dev\" ",

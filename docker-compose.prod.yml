@@ -3,49 +3,49 @@ version: '3.8'
 services:
   mongodb:
     image: mongo:6-jammy
-    container_name: netflix-mongodb-prod
+    container_name: vimo-mongodb-prod
     ports:
       - '27017:27017'
     volumes:
       - mongodb_data_prod:/data/db
     networks:
-      - netflix-network
+      - vimo-network
     restart: always
 
   backend:
     build:
       context: ./backend
       target: production
-    container_name: netflix-backend-prod
+    container_name: vimo-backend-prod
     ports:
       - '${SERVER_PORT:-8000}:${SERVER_PORT:-8000}'
     env_file:
       - .env
     environment:
-      - MONGO_URI=mongodb://mongodb:27017/netflix-clone
+      - MONGO_URI=mongodb://mongodb:27017/vimo-platform
       - NODE_ENV=production
     depends_on:
       - mongodb
     networks:
-      - netflix-network
+      - vimo-network
     restart: always
 
   frontend:
     build:
       context: ./frontend
       target: production
-    container_name: netflix-frontend-prod
+    container_name: vimo-frontend-prod
     ports:
       - '80:80'
     depends_on:
       - backend
     networks:
-      - netflix-network
+      - vimo-network
     restart: always
 
 volumes:
   mongodb_data_prod:
 
 networks:
-  netflix-network:
+  vimo-network:
     driver: bridge

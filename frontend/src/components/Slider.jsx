@@ -5,7 +5,6 @@ const Slider = ({ title, children }) => {
   const sliderRef = useRef(null);
   const [showArrows, setShowArrows] = useState(false);
 
-  // mouse click listener for cards-sliding
   const slideLeft = () => {
     if (sliderRef.current) sliderRef.current.scrollBy({ left: -sliderRef.current.offsetWidth, behavior: 'smooth' });
   };
@@ -16,12 +15,12 @@ const Slider = ({ title, children }) => {
 
   return (
     <div
-      className="bg-black text-white relative px-5 md:px-20"
+      className="text-white relative px-5 md:px-20"
       onMouseEnter={() => setShowArrows(true)}
       onMouseLeave={() => setShowArrows(false)}
     >
-      <h2 className="text-xl font-semibold mb-4 md:text-2xl">{title}</h2>
-      <div className="flex space-x-4 overflow-x-auto no-scrollbar" ref={sliderRef}>
+      <h2 className="text-base font-semibold mb-4 text-vimo-secondary uppercase tracking-wider">{title}</h2>
+      <div className="flex space-x-3 overflow-x-auto no-scrollbar" ref={sliderRef}>
         {children}
       </div>
 
@@ -29,16 +28,16 @@ const Slider = ({ title, children }) => {
       {showArrows && (
         <>
           <button
-            className="absolute top-1/2 left-5 md:left-24 -translate-y-1/2 flex items-center justify-center size-12 rounded-full bg-black bg-opacity-50 hover:bg-opacity-75 text-white z-10"
+            className="absolute top-1/2 left-5 md:left-20 -translate-y-1/2 flex items-center justify-center size-10 rounded-lg bg-vimo-bg/80 backdrop-blur-sm ring-1 ring-white/10 hover:ring-white/20 text-white z-10 transition-vimo"
             onClick={slideLeft}
           >
-            <ChevronLeft size={24} />
+            <ChevronLeft size={20} />
           </button>
           <button
-            className="absolute top-1/2 right-5 md:right-24 -translate-y-1/2 flex items-center justify-center size-12 rounded-full bg-black bg-opacity-50 hover:bg-opacity-75 text-white z-10"
+            className="absolute top-1/2 right-5 md:right-20 -translate-y-1/2 flex items-center justify-center size-10 rounded-lg bg-vimo-bg/80 backdrop-blur-sm ring-1 ring-white/10 hover:ring-white/20 text-white z-10 transition-vimo"
             onClick={slideRight}
           >
-            <ChevronRight size={24} />
+            <ChevronRight size={20} />
           </button>
         </>
       )}

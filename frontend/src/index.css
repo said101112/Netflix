@@ -2,40 +2,95 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-primary: #0a0a0f;
+  --bg-card: #141419;
+  --bg-surface: #1a1a22;
+  --bg-hover: #22222d;
+  --border-color: #2a2a36;
+
+  --brand: #4da3ff;
+  --brand-light: #7dbbff;
+  --brand-dark: #2b7fd4;
+
+  --accent: #e5484d;
+  --accent-hover: #f26669;
+
+  --text-primary: #ededef;
+  --text-secondary: #8b8b96;
+  --text-muted: #55555e;
+}
+
+body {
+  @apply bg-[#0a0a0f] text-[#ededef] antialiased;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* ── Solid brand background ── */
+.vimo-brand {
+  background-color: var(--brand);
+}
+
+.vimo-brand:hover {
+  background-color: var(--brand-light);
+}
+
+/* ── Brand text ── */
+.text-brand {
+  color: var(--brand);
+}
+
+/* ── Glass panel ── */
+.vimo-glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ── Subtle card surface ── */
+.vimo-surface {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+/* ── Smooth transitions ── */
+.transition-vimo {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 @layer utilities {
-  /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-
   .no-scrollbar {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #4b5563;
-  border-radius: 6px;
+  background-color: #333;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-track {
-  background-color: #1a202c;
+  background-color: transparent;
 }
 
 .hero-bg {
-  background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 1)), url('/hero.png');
+  background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(10, 10, 15, 1)), url('/hero.png');
   background-repeat: no-repeat;
   background-size: cover;
 }
 
 .shimmer {
   animation: shimmer 2s infinite linear;
-  background: linear-gradient(to right, #2c2c2c 4%, #333 25%, #2c2c2c 36%);
+  background: linear-gradient(to right, #1a1a22 4%, #22222d 25%, #1a1a22 36%);
   background-size: 1000px 100%;
 }
 

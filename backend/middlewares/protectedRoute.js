@@ -5,7 +5,7 @@ import { ENV_VARS } from '../config/env.config.js';
 export const protectedRoute = async (req, res, next) => {
   try {
     // Extract the authentication token from the cookie
-    const token = req.cookies.netflixToken;
+    const token = req.cookies.vimoToken;
 
     // If no token is present, return an unauthorized response
     if (!token) {

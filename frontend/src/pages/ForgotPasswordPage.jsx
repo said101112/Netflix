@@ -29,23 +29,23 @@ const ForgotPasswordPage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     toast.promise(sendLink(), {
-      loading: 'Email Sending...',
-      success: <b>Password reset link sent successfully!</b>,
+      loading: 'Sending...',
+      success: <b>Reset link sent!</b>,
       error: <b>User not found!</b>,
     });
   };
 
   return (
     <div className="w-full h-full min-h-screen hero-bg">
-      <header className="max-w-6xl mx-auto flex items-center justify-between p-4">
+      <header className="max-w-6xl mx-auto flex items-center justify-between p-6">
         <Logo />
       </header>
-      <MotionDiv className="flex flex-col items-center justify-center mt-12 mx-3">
-        <div className="w-full max-w-md px-16 py-10 space-y-6 bg-black/70 rounded-lg shadow-md">
-          <h1 className="text-white text-2xl md:text-3xl lg:text-4xl font-bold mb-4 text-center">Forgot Password</h1>
+      <MotionDiv className="flex flex-col items-center justify-center mt-8 mx-3">
+        <div className="w-full max-w-sm px-8 py-10 space-y-6 bg-vimo-card/80 backdrop-blur-sm rounded-xl ring-1 ring-white/5">
+          <h1 className="text-white text-2xl font-bold text-center">Forgot Password</h1>
           {!isSubmitted ? (
             <form onSubmit={handleSubmit}>
-              <p className="text-gray-300 mb-6 text-center text-xs leading-6">
+              <p className="text-vimo-secondary mb-6 text-center text-xs leading-5">
                 Enter your email address and we&apos;ll send you a link to reset your password.
               </p>
               <Input
@@ -60,7 +60,7 @@ const ForgotPasswordPage = () => {
                 required
               />
               <MotionButton type="submit" disabled={isLoading || isSubmitted}>
-                {isLoading ? <Loader className="size-6 animate-spin mx-auto" /> : 'Send Reset Link'}
+                {isLoading ? <Loader className="size-5 animate-spin mx-auto" /> : 'Send Reset Link'}
               </MotionButton>
             </form>
           ) : (
@@ -69,21 +69,21 @@ const ForgotPasswordPage = () => {
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                className="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-4"
+                className="w-14 h-14 bg-vimo-brand rounded-xl flex items-center justify-center mx-auto mb-4"
               >
-                <Mail className="h-8 w-8 text-white" />
+                <Mail className="h-7 w-7 text-white" />
               </motion.div>
-              <p className="text-gray-300 mb-6 text-center text-xs leading-6">
-                If an account exists for <b>{email}</b>, you will receive a password reset link shortly.
+              <p className="text-vimo-secondary mb-6 text-center text-xs leading-5">
+                If an account exists for <b className="text-white">{email}</b>, you will receive a password reset link shortly.
               </p>
             </div>
           )}
           <div className="text-center">
             <Link
               to={'/login'}
-              className="text-sm text-red-400 hover:underline inline-flex items-center justify-center"
+              className="text-xs text-vimo-secondary hover:text-white transition-vimo inline-flex items-center"
             >
-              <ArrowLeft className="h-4 w-4 mr-2" /> Back to Login
+              <ArrowLeft className="h-3.5 w-3.5 mr-1.5" /> Back to Login
             </Link>
           </div>
         </div>

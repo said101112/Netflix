@@ -14,42 +14,13 @@ import { ENV_VARS } from '../config/env.config.js';
  * console.log(movieData);
  */
 export const fetchFromTMDB = async (url) => {
-  // --- MOCK BPYASS FOR DEVELOPMENT ---
   if (!ENV_VARS.TMDB_API_KEY || ENV_VARS.TMDB_API_KEY === 'your_tmdb_v3_api_key_here') {
-    console.log("TMDB_API_KEY is missing! Using Mock Data.");
-    
-    // Create standard mock movies with valid TMDB image paths for testing
-    const MOCK_MOVIES = [
-      {
-        id: 1, title: "Mock Movie 1: The Missing Key", name: "Mock TV 1",
-        backdrop_path: "/xJHckVGhE75U9VfX0IARu0TioFw.jpg",
-        poster_path: "/xJHckVGhE75U9VfX0IARu0TioFw.jpg",
-        overview: "This is mock data because no TMDB API Key was found in the .env file. Please add your key to see real movies!",
-        release_date: "2024-01-01", first_air_date: "2024-01-01", adult: false
-      },
-      {
-        id: 2, title: "Mock Movie 2: The Return", name: "Mock TV 2",
-        backdrop_path: "/gKkl37BQuKTanygYQG1pyYgLVgf.jpg",
-        poster_path: "/gKkl37BQuKTanygYQG1pyYgLVgf.jpg",
-        overview: "This is mock data because no TMDB API Key was found in the .env file. Please add your key to see real movies!",
-        release_date: "2024-05-12", first_air_date: "2024-05-12", adult: false
-      }
-    ];
-
-    // If it's looking for videos/trailers
-    if (url.includes('/videos')) {
-      return { results: [{ id: "1", key: "dQw4w9WgXcQ", name: "Trailer", site: "YouTube", type: "Trailer" }] };
-    }
-    
-    // If it's looking for movie details specifically
-    if (!url.includes('page=') && !url.includes('trending') && url.match(/\/movie\/\d+/)) {
-      return MOCK_MOVIES[0];
-    }
-    
-    // Otherwise return a list of results (trending, similar, category)
-    return { results: MOCK_MOVIES.concat(MOCK_MOVIES).concat(MOCK_MOVIES) };
+    // Return empty results instead of mock data
+    if (url.includes('/videos')) return { results: [] };
+    if (!url.includes('page=')) return {};
+    return { results: [] };
   }
-  // --- END MOCK BYPASS ---
+
 
   // 1. Set the headers for the GET request to TMDB API.
   // Include the required 'Authorization' header with the API key.

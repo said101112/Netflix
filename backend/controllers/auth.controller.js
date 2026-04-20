@@ -147,7 +147,7 @@ export const login = async (req, res) => {
  * authentication token from the client's cookie.
  */
 export const logout = async (req, res) => {
-  res.clearCookie('netflixToken');
+  res.clearCookie('vimoToken');
   res.status(200).json({ success: true, message: 'Logged out successfully' });
 };
 

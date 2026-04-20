@@ -1,4 +1,4 @@
-# Prometheus Configuration for Netflix Clone Monitoring
+# Prometheus Configuration for Vimo Platform Monitoring
 global:
   scrape_interval: 15s      # How often to scrape targets
   evaluation_interval: 15s  # How often to evaluate rules
@@ -14,13 +14,13 @@ scrape_configs:
           environment: 'development'
 
   # Netflix Clone Backend API
-  - job_name: 'netflix-backend'
+  - job_name: 'vimo-backend'
     metrics_path: '/api/v1/metrics'
     scrape_interval: 10s
     static_configs:
       - targets: ['backend:8000']
         labels:
-          service: 'netflix-api'
+          service: 'vimo-api'
           environment: 'development'
 
   # MongoDB Exporter (optional, for DB metrics)

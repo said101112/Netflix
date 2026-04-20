@@ -1,6 +1,4 @@
-# =============================================================
-# Playbook 2: Deploy Netflix Clone to all 4 VMs
-# =============================================================
+# Playbook 2: Deploy Vimo Platform to all 4 VMs
 # Usage: ansible-playbook -i inventory.ini 02-deploy.yml
 # =============================================================
 
@@ -15,7 +13,7 @@
   tasks:
     - name: Create deployment directory
       file:
-        path: /opt/netflix-clone
+        path: /opt/vimo-platform
         state: directory
         owner: "{{ ansible_user }}"
         group: "{{ ansible_user }}"
@@ -24,19 +22,19 @@
     - name: Copy docker-compose file
       copy:
         src: ../vm3-database/docker-compose.yml
-        dest: /opt/netflix-clone/docker-compose.yml
+        dest: /opt/vimo-platform/docker-compose.yml
         owner: "{{ ansible_user }}"
         mode: '0644'
 
     - name: Pull Docker images
       command: docker compose pull
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
 
     - name: Start MongoDB stack
       command: docker compose up -d
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
 
     - name: Wait for MongoDB to be ready
       wait_for:
@@ -47,7 +45,7 @@
     - name: Verify MongoDB is running
       command: docker compose ps
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
       register: db_status
 
     - name: Show DB status
@@ -64,7 +62,7 @@
   tasks:
     - name: Create deployment directory
       file:
-        path: /opt/netflix-clone
+        path: /opt/vimo-platform
         state: directory
         owner: "{{ ansible_user }}"
         group: "{{ ansible_user }}"
@@ -73,21 +71,21 @@
     - name: Copy docker-compose file
       copy:
         src: ../vm4-monitoring/docker-compose.yml
-        dest: /opt/netflix-clone/docker-compose.yml
+        dest: /opt/vimo-platform/docker-compose.yml
         owner: "{{ ansible_user }}"
         mode: '0644'
 
     - name: Copy Prometheus configuration
       copy:
         src: ../vm4-monitoring/prometheus/
-        dest: /opt/netflix-clone/prometheus/
+        dest: /opt/vimo-platform/prometheus/
         owner: "{{ ansible_user }}"
         mode: '0644'
 
     - name: Copy Grafana provisioning
       copy:
         src: ../vm4-monitoring/grafana/
-        dest: /opt/netflix-clone/grafana/
+        dest: /opt/vimo-platform/grafana/
         owner: "{{ ansible_user }}"
         mode: '0644'
         directory_mode: '0755'
@@ -95,19 +93,19 @@
     - name: Copy environment file
       copy:
         src: ../.env.prod
-        dest: /opt/netflix-clone/.env
+        dest: /opt/vimo-platform/.env
         owner: "{{ ansible_user }}"
         mode: '0600'
 
     - name: Pull Docker images
       command: docker compose pull
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
 
     - name: Start Monitoring stack
       command: docker compose up -d
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
 
     - name: Wait for MinIO to be ready
       wait_for:
@@ -124,7 +122,7 @@
     - name: Verify Monitoring stack status
       command: docker compose ps
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
       register: monitoring_status
 
     - name: Show Monitoring status
@@ -141,7 +139,7 @@
   tasks:
     - name: Create deployment directory
       file:
-        path: /opt/netflix-clone
+        path: /opt/vimo-platform
         state: directory
         owner: "{{ ansible_user }}"
         group: "{{ ansible_user }}"
@@ -150,26 +148,26 @@
     - name: Copy docker-compose file
       copy:
         src: ../vm2-backend/docker-compose.yml
-        dest: /opt/netflix-clone/docker-compose.yml
+        dest: /opt/vimo-platform/docker-compose.yml
         owner: "{{ ansible_user }}"
         mode: '0644'
 
     - name: Copy environment file
       copy:
         src: ../.env.prod
-        dest: /opt/netflix-clone/.env
+        dest: /opt/vimo-platform/.env
         owner: "{{ ansible_user }}"
         mode: '0600'
 
     - name: Pull Docker images
       command: docker compose pull
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
 
     - name: Start Backend stack
       command: docker compose up -d
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
 
     - name: Wait for Backend API to be ready
       wait_for:
@@ -178,15 +176,15 @@
         timeout: 60
 
     - name: Create admin user
-      command: docker exec netflix-backend-prod node create_admin.js
+      command: docker exec vimo-backend-prod node create_admin.js
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
       ignore_errors: yes
 
     - name: Verify Backend status
       command: docker compose ps
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
       register: backend_status
 
     - name: Show Backend status
@@ -217,7 +215,7 @@
 
     - name: Create deployment directory
       file:
-        path: /opt/netflix-clone
+        path: /opt/vimo-platform
         state: directory
         owner: "{{ ansible_user }}"
         group: "{{ ansible_user }}"
@@ -226,7 +224,7 @@
     - name: Copy docker-compose file
       copy:
         src: ../vm1-frontend/docker-compose.yml
-        dest: /opt/netflix-clone/docker-compose.yml
+        dest: /opt/vimo-platform/docker-compose.yml
         owner: "{{ ansible_user }}"
         mode: '0644'
 
@@ -254,12 +252,12 @@
     - name: Pull Docker images
       command: docker compose pull
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
 
     - name: Start Frontend stack
       command: docker compose up -d
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
 
     - name: Wait for Nginx to be ready
       wait_for:
@@ -270,7 +268,7 @@
     - name: Verify Frontend status
       command: docker compose ps
       args:
-        chdir: /opt/netflix-clone
+        chdir: /opt/vimo-platform
       register: frontend_status
 
     - name: Show Frontend status
@@ -281,7 +279,7 @@
 # FINAL — Health Check on all VMs
 # ===========================
 - name: Final Health Check
-  hosts: netflix
+  hosts: vimo
   become: yes
 
   tasks:

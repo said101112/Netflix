@@ -8,7 +8,7 @@ services:
   # S3-Compatible Object Storage for videos & thumbnails
   minio:
     image: minio/minio:latest
-    container_name: netflix-minio-prod
+    container_name: vimo-minio-prod
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -24,7 +24,7 @@ services:
   # Prometheus — Metrics Collector (scrapes all 4 VMs)
   prometheus:
     image: prom/prometheus:v2.51.0
-    container_name: netflix-prometheus
+    container_name: vimo-prometheus
     ports:
       - "9090:9090"
     volumes:
@@ -40,14 +40,14 @@ services:
   # Grafana — Metrics Dashboard
   grafana:
     image: grafana/grafana:10.4.2
-    container_name: netflix-grafana
+    container_name: vimo-grafana
     ports:
       - "3000:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
       - GF_USERS_ALLOW_SIGN_UP=false
-      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/netflix-clone-dashboard.json
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/vimo-platform-dashboard.json
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
@@ -59,7 +59,7 @@ services:
   # Host-level monitoring agent
   node-exporter:
     image: prom/node-exporter:v1.7.0
-    container_name: netflix-node-exporter
+    container_name: vimo-node-exporter
     ports:
       - "9100:9100"
     volumes:

@@ -132,15 +132,14 @@ export const getSearchHistory = async (req, res) => {
 export const removeFromSearchHistory = async (req, res) => {
   try {
     let { id } = req.params;
-    // Convert string ID to integer
-    id = parseInt(id);
+    
+    // Check if it's a numeric ID (TMDB) or a string ID (local)
+    const numericId = parseInt(id);
+    const searchId = isNaN(numericId) ? id : numericId;
 
-    // Remove the search result from the user's search history in the database
-    // $pull operator removes the first document that matches the specified condition from the array field.
-    // The search result is identified by its ID.
     await User.findByIdAndUpdate(req.user._id, {
       $pull: {
-        searchHistory: { id: id },
+        searchHistory: { id: searchId },
       },
     });
 

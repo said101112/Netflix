@@ -4,7 +4,7 @@ const Button = ({ children, className, ...props }) => {
   return (
     <button
       {...props}
-      className={`text-white py-2 px-4 rounded-lg transition-colors duration-200 ease-in-out bg-gray-500/70 opacity-100 hover:opacity-85 ${className}`}
+      className={`text-white text-sm py-2.5 px-5 rounded-lg transition-vimo font-medium flex items-center justify-center gap-2 bg-vimo-surface border border-vimo-border hover:border-white/15 hover:bg-vimo-hover ${className}`}
     >
       {children}
     </button>

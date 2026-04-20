@@ -5,9 +5,9 @@ const MotionButton = ({ disabled = false, children, ...props }) => {
     <motion.button
       {...props}
       disabled={disabled}
-      className={`mt-5 w-full py-3 ${disabled ? 'focus:outline-none bg-red-300 cursor-not-allowed' : 'bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 focus:outline-none focus:ring-1 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-900'} text-white font-semibold rounded-lg shadow-lg transition duration-200`}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
+      className={`mt-5 w-full py-3.5 ${disabled ? 'bg-white/5 opacity-40 cursor-not-allowed' : 'bg-vimo-brand hover:bg-vimo-brand-light active:bg-vimo-brand-dark'} text-white font-semibold rounded-lg transition-vimo focus:outline-none focus:ring-2 focus:ring-vimo-brand/40 focus:ring-offset-2 focus:ring-offset-vimo-bg`}
+      whileHover={disabled ? {} : { scale: 1.01 }}
+      whileTap={disabled ? {} : { scale: 0.99 }}
     >
       {children}
     </motion.button>

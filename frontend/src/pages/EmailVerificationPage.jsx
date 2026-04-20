@@ -18,7 +18,6 @@ const EmailVerificationPage = () => {
   const handleChange = (index, value) => {
     const newCode = [...code];
 
-    // Handle pasted content
     if (value.length > 1) {
       const pastedCode = value.slice(0, 6).split('');
       for (let i = 0; i < 6; i++) {
@@ -26,7 +25,6 @@ const EmailVerificationPage = () => {
       }
       setCode(newCode);
 
-      // Focus on the last non-empty input or the first empty one
       const lastFilledIndex = newCode.findLastIndex((digit) => digit !== '');
       const focusIndex = lastFilledIndex < 5 ? lastFilledIndex + 1 : 5;
       inputRefs.current[focusIndex].focus();
@@ -34,7 +32,6 @@ const EmailVerificationPage = () => {
       newCode[index] = value;
       setCode(newCode);
 
-      // Move focus to the next input field if value is entered
       if (value && index < 5) {
         inputRefs.current[index + 1].focus();
       }
@@ -50,7 +47,7 @@ const EmailVerificationPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const verificationCode = code.join('');
-    if (!verificationCode || isNaN(verificationCode)) return toast.error('Invalid Request - Code must be a number.');
+    if (!verificationCode || isNaN(verificationCode)) return toast.error('Invalid code.');
     try {
       await verifyEmail(verificationCode);
       navigate('/');
@@ -60,7 +57,6 @@ const EmailVerificationPage = () => {
     }
   };
 
-  // Auto submit when all fields are filled
   useEffect(() => {
     setError();
     if (code.every((digit) => digit !== '')) {
@@ -70,17 +66,17 @@ const EmailVerificationPage = () => {
 
   return (
     <div className="w-full h-full min-h-screen hero-bg">
-      <header className="max-w-6xl mx-auto flex items-center justify-between p-4">
+      <header className="max-w-6xl mx-auto flex items-center justify-between p-6">
         <Logo />
       </header>
-      <MotionDiv className="flex items-center justify-center mt-12 mx-3">
-        <div className="w-full max-w-md px-16 py-10 space-y-6 bg-black/70 rounded-lg shadow-md">
-          <h1 className="text-white text-2xl md:text-3xl lg:text-4xl font-bold mb-4">Verify Your Email</h1>
-          <p className="text-left text-gray-300 mb-6 text-xs leading-6">
+      <MotionDiv className="flex items-center justify-center mt-8 mx-3">
+        <div className="w-full max-w-sm px-8 py-10 space-y-6 bg-vimo-card/80 backdrop-blur-sm rounded-xl ring-1 ring-white/5">
+          <h1 className="text-white text-2xl font-bold">Verify Your Email</h1>
+          <p className="text-vimo-secondary text-xs leading-5">
             Enter the 6-digit code sent to your email address.
           </p>
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               {code.map((digit, index) => (
                 <input
                   key={index}
@@ -92,15 +88,13 @@ const EmailVerificationPage = () => {
                   value={digit}
                   onChange={(e) => handleChange(index, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
-                  className="size-12 text-center text-2xl font-bold bg-gray-700 text-white border-2 border-gray-600 rounded-lg focus:border-red-500 focus:outline-none"
+                  className="size-11 text-center text-lg font-bold bg-vimo-surface text-white border border-vimo-border rounded-lg focus:border-vimo-brand focus:outline-none transition-vimo"
                 />
               ))}
             </div>
-            {/* if have any error message display it */}
-            {error && <p className="text-red-500 font-semibold mt-2">{error}</p>}
-            {/* submit button */}
+            {error && <p className="text-vimo-accent text-sm">{error}</p>}
             <MotionButton type="submit" disabled={isLoading || code.some((digit) => !digit)}>
-              {isLoading ? <Loader className="size-6 animate-spin mx-auto" /> : 'Verify email'}
+              {isLoading ? <Loader className="size-5 animate-spin mx-auto" /> : 'Verify Email'}
             </MotionButton>
           </form>
         </div>
