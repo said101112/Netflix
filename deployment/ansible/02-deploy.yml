@@ -4,6 +4,43 @@
 
 ---
 # ===========================
+# PRE-DEPLOYMENT: Cleanup Old Netflix/Tflix Containers
+# ===========================
+- name: Cleanup Old Netflix Platform
+  hosts: vimo
+  become: yes
+
+  tasks:
+    - name: Stop and remove all containers with 'netflix' or 'tflix' in name
+      shell: |
+        containers=$(docker ps -a --format "{{ '{{' }}.Names{{ '}}' }}" | grep -Ei "netflix|tflix")
+        if [ ! -z "$containers" ]; then
+          echo "Stopping and removing: $containers"
+          docker stop $containers || true
+          docker rm $containers || true
+        else
+          echo "No netflix/tflix containers found."
+        fi
+      register: cleanup_containers
+      changed_when: "'Stopping and removing' in cleanup_containers.stdout"
+
+    - name: Prune old images named 'netflix'
+      shell: |
+        images=$(docker images --format "{{ '{{' }}.Repository{{ '}}' }}:{{ '{{' }}.Tag{{ '}}' }}" | grep -i "netflix")
+        if [ ! -z "$images" ]; then
+          echo "Removing images: $images"
+          docker rmi $images || true
+        else
+          echo "No netflix images found."
+        fi
+      register: cleanup_images
+      changed_when: "'Removing images' in cleanup_images.stdout"
+
+    - name: Prune unused Docker networks/volumes (optional)
+      command: docker system prune -f --volumes
+      changed_when: false
+
+# ===========================
 # VM3 — Database (deploy FIRST)
 # ===========================
 - name: Deploy MongoDB on VM3
@@ -32,7 +69,7 @@
         chdir: /opt/vimo-platform
 
     - name: Start MongoDB stack
-      command: docker compose up -d
+      command: docker compose up -d --remove-orphans
       args:
         chdir: /opt/vimo-platform
 
@@ -81,6 +118,7 @@
         dest: /opt/vimo-platform/prometheus/
         owner: "{{ ansible_user }}"
         mode: '0644'
+      register: prometheus_config_state
 
     - name: Copy Grafana provisioning
       copy:
@@ -103,9 +141,15 @@
         chdir: /opt/vimo-platform
 
     - name: Start Monitoring stack
-      command: docker compose up -d
+      command: docker compose up -d --remove-orphans
       args:
         chdir: /opt/vimo-platform
+
+    - name: Restart Prometheus if config changed
+      command: docker compose restart prometheus
+      args:
+        chdir: /opt/vimo-platform
+      when: prometheus_config_state.changed
 
     - name: Wait for MinIO to be ready
       wait_for:
@@ -165,7 +209,7 @@
         chdir: /opt/vimo-platform
 
     - name: Start Backend stack
-      command: docker compose up -d
+      command: docker compose up -d --remove-orphans
       args:
         chdir: /opt/vimo-platform
 
@@ -231,13 +275,13 @@
     - name: Copy environment file
       copy:
         src: ../.env.prod
-        dest: /opt/netflix-clone/.env
+        dest: /opt/vimo-platform/.env
         owner: "{{ ansible_user }}"
         mode: '0600'
 
     - name: Ensure nginx.conf is not a directory (cleanup previous failed run)
       file:
-        path: /opt/netflix-clone/nginx.conf
+        path: /opt/vimo-platform/nginx.conf
         state: absent
       # Only delete if it's a directory (to fix the Docker mount error)
       # This happens because Docker creates a folder if the file is missing.
@@ -245,9 +289,10 @@
     - name: Copy Nginx configuration
       copy:
         src: ../vm1-frontend/nginx.conf
-        dest: /opt/netflix-clone/nginx.conf
+        dest: /opt/vimo-platform/nginx.conf
         owner: "{{ ansible_user }}"
         mode: '0644'
+
 
     - name: Pull Docker images
       command: docker compose pull
@@ -255,7 +300,7 @@
         chdir: /opt/vimo-platform
 
     - name: Start Frontend stack
-      command: docker compose up -d
+      command: docker compose up -d --remove-orphans
       args:
         chdir: /opt/vimo-platform
 

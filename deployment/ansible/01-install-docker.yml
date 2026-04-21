@@ -6,7 +6,7 @@
 
 ---
 - name: Install Docker and Docker Compose on all VMs
-  hosts: netflix
+  hosts: vimo
   become: yes
 
   tasks:

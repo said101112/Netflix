@@ -26,14 +26,14 @@ scrape_configs:
           service: 'node-exporter'
 
   # --- VM2: Backend API ---
-  - job_name: 'netflix-backend'
+  - job_name: 'vimo-backend'
     metrics_path: '/api/v1/metrics'
     scrape_interval: 10s
     static_configs:
       - targets: ['192.168.11.220:8000']
-        labels:
+        labels:   
           vm: 'vm2-backend'
-          service: 'netflix-api'
+          service: 'vimo-api'
 
   - job_name: 'vm2-backend-host'
     static_configs:
@@ -62,14 +62,14 @@ scrape_configs:
     metrics_path: '/minio/v2/metrics/cluster'
     scheme: http
     static_configs:
-      - targets: ['localhost:9000']
+      - targets: ['minio:9000']
         labels:
           vm: 'vm4-monitoring'
           service: 'minio-storage'
 
   - job_name: 'vm4-monitoring-host'
     static_configs:
-      - targets: ['localhost:9100']
+      - targets: ['node-exporter:9100']
         labels:
           vm: 'vm4-monitoring'
           service: 'node-exporter'

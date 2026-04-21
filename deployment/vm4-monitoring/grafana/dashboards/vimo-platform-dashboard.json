@@ -23,7 +23,7 @@
       "collapsed": false,
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
       "id": 100,
-      "title": "🎬 Netflix Clone — Overview",
+      "title": "🎬 Vimo Platform — Overview",
       "type": "row"
     },
     {
@@ -59,7 +59,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "up{job=\"netflix-backend\"}",
+          "expr": "up{job=\"vimo-backend\"}",
           "refId": "A"
         }
       ]
@@ -95,7 +95,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "sum(rate(http_request_duration_seconds_count{job=\"netflix-backend\"}[5m]))",
+          "expr": "sum(rate(http_request_duration_seconds_count{job=\"vimo-backend\"}[5m]))",
           "refId": "A"
         }
       ]
@@ -130,7 +130,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket{job=\"netflix-backend\"}[5m])) by (le))",
+          "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket{job=\"vimo-backend\"}[5m])) by (le))",
           "refId": "A"
         }
       ]
@@ -165,7 +165,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{job=\"netflix-backend\"}[5m])) by (le))",
+          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{job=\"vimo-backend\"}[5m])) by (le))",
           "refId": "A"
         }
       ]
@@ -200,7 +200,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "sum(rate(http_request_duration_seconds_count{job=\"netflix-backend\",status_code=~\"5..\"}[5m])) * 60",
+          "expr": "sum(rate(http_request_duration_seconds_count{job=\"vimo-backend\",status_code=~\"5..\"}[5m])) * 60",
           "refId": "A"
         }
       ]
@@ -239,7 +239,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "sum(rate(http_request_duration_seconds_count{job=\"netflix-backend\"}[5m])) by (route)",
+          "expr": "sum(rate(http_request_duration_seconds_count{job=\"vimo-backend\"}[5m])) by (route)",
           "legendFormat": "{{route}}",
           "refId": "A"
         }
@@ -272,7 +272,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"netflix-backend\"}[5m])) by (le, route))",
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"vimo-backend\"}[5m])) by (le, route))",
           "legendFormat": "{{route}}",
           "refId": "A"
         }
@@ -301,7 +301,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "sum(increase(http_request_duration_seconds_count{job=\"netflix-backend\"}[5m])) by (status_code)",
+          "expr": "sum(increase(http_request_duration_seconds_count{job=\"vimo-backend\"}[5m])) by (status_code)",
           "legendFormat": "{{status_code}}",
           "refId": "A"
         }
@@ -331,7 +331,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "sum(rate(http_request_duration_seconds_count{job=\"netflix-backend\"}[5m])) by (method)",
+          "expr": "sum(rate(http_request_duration_seconds_count{job=\"vimo-backend\"}[5m])) by (method)",
           "legendFormat": "{{method}}",
           "refId": "A"
         }
@@ -341,7 +341,7 @@
       "collapsed": false,
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 },
       "id": 102,
-      "title": "🎥 Netflix Business Metrics",
+      "title": "🎥 Vimo Business Metrics",
       "type": "row"
     },
     {
@@ -372,7 +372,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "netflix_video_streams_total",
+          "expr": "vimo_video_streams_total",
           "refId": "A"
         }
       ]
@@ -405,7 +405,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "netflix_active_streams",
+          "expr": "vimo_active_streams",
           "refId": "A"
         }
       ]
@@ -438,7 +438,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "netflix_user_logins_total",
+          "expr": "vimo_user_logins_total",
           "refId": "A"
         }
       ]
@@ -471,7 +471,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "netflix_video_uploads_total",
+          "expr": "vimo_video_uploads_total",
           "refId": "A"
         }
       ]
@@ -500,7 +500,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(netflix_video_streams_total[5m])",
+          "expr": "rate(vimo_video_streams_total[5m])",
           "legendFormat": "streams/sec",
           "refId": "A"
         }
@@ -530,7 +530,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(netflix_stream_bytes_total[5m])",
+          "expr": "rate(vimo_stream_bytes_total[5m])",
           "legendFormat": "bytes/sec",
           "refId": "A"
         }
@@ -566,12 +566,12 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "nodejs_heap_size_total_bytes{job=\"netflix-backend\"}",
+          "expr": "nodejs_heap_size_total_bytes{job=\"vimo-backend\"}",
           "legendFormat": "heap total",
           "refId": "A"
         },
         {
-          "expr": "nodejs_heap_size_used_bytes{job=\"netflix-backend\"}",
+          "expr": "nodejs_heap_size_used_bytes{job=\"vimo-backend\"}",
           "legendFormat": "heap used",
           "refId": "B"
         }
@@ -600,12 +600,12 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(process_cpu_user_seconds_total{job=\"netflix-backend\"}[5m])",
+          "expr": "rate(process_cpu_user_seconds_total{job=\"vimo-backend\"}[5m])",
           "legendFormat": "user cpu",
           "refId": "A"
         },
         {
-          "expr": "rate(process_cpu_system_seconds_total{job=\"netflix-backend\"}[5m])",
+          "expr": "rate(process_cpu_system_seconds_total{job=\"vimo-backend\"}[5m])",
           "legendFormat": "system cpu",
           "refId": "B"
         }
@@ -633,7 +633,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "nodejs_eventloop_lag_seconds{job=\"netflix-backend\"}",
+          "expr": "nodejs_eventloop_lag_seconds{job=\"vimo-backend\"}",
           "legendFormat": "event loop lag",
           "refId": "A"
         }
@@ -661,12 +661,12 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "nodejs_active_handles_total{job=\"netflix-backend\"}",
+          "expr": "nodejs_active_handles_total{job=\"vimo-backend\"}",
           "legendFormat": "active handles",
           "refId": "A"
         },
         {
-          "expr": "nodejs_active_requests_total{job=\"netflix-backend\"}",
+          "expr": "nodejs_active_requests_total{job=\"vimo-backend\"}",
           "legendFormat": "active requests",
           "refId": "B"
         }
@@ -674,7 +674,7 @@
     }
   ],
   "schemaVersion": 39,
-  "tags": ["netflix", "nodejs", "express", "monitoring"],
+  "tags": ["vimo", "nodejs", "express", "monitoring"],
   "templating": {
     "list": [
       {
@@ -693,8 +693,8 @@
   "time": { "from": "now-1h", "to": "now" },
   "timepicker": {},
   "timezone": "",
-  "title": "Netflix Clone — Full Monitoring",
-  "uid": "netflix-clone-monitoring",
+  "title": "Vimo Platform — Full Monitoring",
+  "uid": "vimo-platform-monitoring",
   "version": 1,
   "refresh": "10s"
 }
